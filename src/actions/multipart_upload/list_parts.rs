@@ -60,7 +60,7 @@ pub struct PartsContent {
     pub etag: String,
     /// When the part was uploaded
     #[xml(rename = "LastModified")]
-    pub last_modified: String,
+    pub last_modified: Timestamp,
     /// The size of the part, in bytes
     #[xml(rename = "Size")]
     pub size: u64,
@@ -269,13 +269,19 @@ mod tests {
         let part_1 = &parsed.parts[0];
         assert_eq!(part_1.etag, "\"7778aef83f66abc1fa1e8477f296d394\"");
         assert_eq!(part_1.number, 2);
-        assert_eq!(part_1.last_modified, "2010-11-10T20:48:34.000Z");
+        assert_eq!(
+            part_1.last_modified,
+            "2010-11-10T20:48:34.000Z".parse::<Timestamp>().unwrap()
+        );
         assert_eq!(part_1.size, 10_485_760);
 
         let part_2 = &parsed.parts[1];
         assert_eq!(part_2.etag, "\"aaaa18db4cc2f85cedef654fccc4a4x8\"");
         assert_eq!(part_2.number, 3);
-        assert_eq!(part_2.last_modified, "2010-11-10T20:48:33.000Z");
+        assert_eq!(
+            part_2.last_modified,
+            "2010-11-10T20:48:33.000Z".parse::<Timestamp>().unwrap()
+        );
         assert_eq!(part_2.size, 10_485_760);
 
         assert_eq!(parsed.max_parts, 2);
