@@ -17,6 +17,14 @@ use crate::{Bucket, Credentials, Map};
 /// * being able to resume without having to start over from the beginning
 /// * parallelizing the uploads across multiple threads
 ///
+/// Headers which describe or configure the object, like `content-type`,
+/// `cache-control`, `content-disposition`, `x-amz-meta-*` or
+/// `x-amz-storage-class`, must be sent with this request (see
+/// [`headers_mut`][S3Action::headers_mut] for which ones must also be signed):
+/// setting them on [`UploadPart`][crate::actions::UploadPart] or
+/// [`CompleteMultipartUpload`][crate::actions::CompleteMultipartUpload] has no
+/// effect or is rejected.
+///
 /// Find out more about `CreateMultipartUpload` from the [AWS API Reference][api]
 ///
 /// [api]: https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html
