@@ -60,7 +60,11 @@ pub trait S3Action<'a> {
     ///
     /// The returned URL is valid for `expires_in`, starting from now, with a
     /// precision of seconds, so with less than a second it has already
-    /// expired. S3 only accepts durations between 1 second and 7 days, and
+    /// expired. S3 checks the expiration when the request starts, so
+    /// `expires_in` doesn't need to cover the transfer of the body, but very
+    /// short durations can still fail if the clock is slightly behind S3's or
+    /// if the request takes too long to reach S3 (AWS recommends at least 60
+    /// seconds). S3 only accepts durations between 1 second and 7 days, and
     /// URLs signed with temporary credentials also stop working when the
     /// credentials expire.
     ///
