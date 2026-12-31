@@ -85,7 +85,7 @@ pub struct ListObjectsContent {
     pub key: String,
     /// When the object was last modified
     #[xml(rename = "LastModified")]
-    pub last_modified: Option<String>,
+    pub last_modified: Option<Timestamp>,
     /// The owner of the object, which S3 only returns if asked to
     pub owner: Option<ListObjectsOwner>,
     /// The size of the object, in bytes
@@ -529,8 +529,8 @@ mod tests {
         );
         assert_eq!(item_1.key, "duck.jpg");
         assert_eq!(
-            item_1.last_modified.as_deref(),
-            Some("2020-12-01T20:43:11.794Z")
+            item_1.last_modified,
+            Some("2020-12-01T20:43:11.794Z".parse::<Timestamp>().unwrap())
         );
         assert!(item_1.owner.is_none());
         assert_eq!(item_1.size, Some(4274));
@@ -543,8 +543,8 @@ mod tests {
         );
         assert_eq!(item_2.key, "idk.txt");
         assert_eq!(
-            item_2.last_modified.as_deref(),
-            Some("2020-12-05T08:23:52.215Z")
+            item_2.last_modified,
+            Some("2020-12-05T08:23:52.215Z".parse::<Timestamp>().unwrap())
         );
         assert!(item_2.owner.is_none());
         assert_eq!(item_2.size, Some(9));
@@ -557,8 +557,8 @@ mod tests {
         );
         assert_eq!(item_3.key, "img.jpg");
         assert_eq!(
-            item_3.last_modified.as_deref(),
-            Some("2020-11-26T20:21:35.858Z")
+            item_3.last_modified,
+            Some("2020-11-26T20:21:35.858Z".parse::<Timestamp>().unwrap())
         );
         assert!(item_3.owner.is_none());
         assert_eq!(item_3.size, Some(41259));
@@ -621,8 +621,8 @@ mod tests {
         assert_eq!(item_1.key, "duck.jpg");
         assert!(item_1.etag.is_none());
         assert_eq!(
-            item_1.last_modified.as_deref(),
-            Some("2020-12-01T20:43:11.794Z")
+            item_1.last_modified,
+            Some("2020-12-01T20:43:11.794Z".parse::<Timestamp>().unwrap())
         );
         assert_eq!(item_1.size, Some(4274));
 

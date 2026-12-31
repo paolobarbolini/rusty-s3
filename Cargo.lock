@@ -760,6 +760,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f10dc5024c83791391f6496f20dae41e5277bee726b3711c201e6e47add6c885"
 dependencies = [
  "instant-xml-macros",
+ "jiff",
 ]
 
 [[package]]
