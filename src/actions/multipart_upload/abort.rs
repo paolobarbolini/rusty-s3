@@ -23,6 +23,8 @@ use crate::{Bucket, Credentials, Map};
 /// them crashes, so the bucket should also have a lifecycle rule which
 /// aborts the uploads left incomplete for a number of days, as a fail-safe:
 /// see [Configuring a bucket lifecycle configuration to delete incomplete multipart uploads][lifecycle].
+/// Alternatively, a separate periodic process can list their parts and
+/// delete them by aborting the upload.
 ///
 /// Find out more about `AbortMultipartUpload` from the [AWS API Reference][api]
 ///
