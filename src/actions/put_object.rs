@@ -11,7 +11,10 @@ use crate::{Bucket, Credentials, Map};
 /// Upload a file to S3, using a `PUT` request.
 ///
 /// The file can be up to 5 GB in size: larger files must be uploaded with a
-/// multipart upload, see [`UploadPart`][crate::actions::UploadPart].
+/// multipart upload, see [`UploadPart`][crate::actions::UploadPart]. A
+/// multipart upload with parts of 5 to 10 MiB might also be the only way to
+/// upload smaller files over slow connections, as some S3 compatible services
+/// abort requests which upload slower than a minimum speed.
 ///
 /// The request must have a `Content-Length` header, otherwise AWS rejects it
 /// with `411 Length Required`. Some HTTP clients, like `reqwest`, leave it out
