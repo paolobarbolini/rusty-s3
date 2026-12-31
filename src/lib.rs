@@ -49,7 +49,7 @@
 //!   `GetBucketPolicy` and the parsing of the credentials returned by the EC2
 //!   metadata service.
 //! * `wasm_bindgen`: get the current time from JavaScript, which is needed to
-//!   sign requests on `wasm32-unknown-unknown`.
+//!   sign requests on `wasm32-unknown-unknown` and `wasm64-unknown-unknown`.
 
 #![deny(
     missing_debug_implementations,
