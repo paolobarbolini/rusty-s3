@@ -21,19 +21,22 @@ pub(crate) mod util;
 ///
 /// The path of `url` is signed as it is, so it must already be
 /// percent-encoded, like [`Bucket::object_url`] does, while its query string
-/// is replaced by `query_string`, which gets percent-encoded and must already
-/// be sorted by name, then by value.
-/// Query parameter names should only contain ASCII letters, digits, `-`,
-/// `.`, `_` and `~`: servers don't agree on how to sort other names when
+/// is replaced by `query_string` and the `X-Amz-*` parameters of the
+/// signature.
+///
+/// `expires_seconds` is used as it is for the `X-Amz-Expires` query
+/// parameter, and S3 only accepts values between 1 and 604800 (7 days).
+///
+/// `query_string` gets percent-encoded, and must already be sorted by name,
+/// then by value. Parameter names should only contain ASCII letters, digits,
+/// `-`, `.`, `_` and `~`: servers don't agree on how to sort other names when
 /// verifying the signature, as AWS sorts them after percent-encoding them,
 /// like the specification says, and others before, like rusty-s3 does.
+///
 /// `headers` must be sorted by name, and their names must be lowercase.
 /// They're signed along with the `host` header, which is taken from `url`
 /// unless it's one of them, and must be sent with the request with the same
 /// values. The payload isn't signed.
-///
-/// `expires_seconds` is used as it is for the `X-Amz-Expires` query
-/// parameter, and S3 only accepts values between 1 and 604800 (7 days).
 ///
 /// # Panics
 ///
