@@ -8,7 +8,7 @@
 [![codecov](https://codecov.io/gh/paolobarbolini/rusty-s3/branch/main/graph/badge.svg?token=K0YPC21N8D)](https://codecov.io/gh/paolobarbolini/rusty-s3)
 
 Simple pure Rust AWS S3 Client following a Sans-IO approach, with a modern
-and rusty take onto s3's APIs.
+and rusty take on S3's APIs.
 
 Request signing and response parsing capabilities are provided for the
 most common S3 actions, using AWS Signature Version 4.

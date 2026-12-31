@@ -10,7 +10,7 @@ use crate::signing::sign;
 use crate::sorting_iter::SortingIterator;
 use crate::{Bucket, Credentials, Map};
 
-/// Abort multipart upload.
+/// Abort a multipart upload.
 ///
 /// This frees the storage used by the parts which were already uploaded.
 /// A part which is still being uploaded when the abort is processed might

@@ -14,7 +14,7 @@ use crate::{Bucket, Credentials, Map};
 /// Every part must be between 5 MiB and 5 GiB in size, except for the last
 /// part, which can be smaller.
 ///
-/// The part must be uploaded via a PUT request, on success the server will
+/// The part must be uploaded via a PUT request. On success the server will
 /// return an `ETag` header which must be given to
 /// [`CompleteMultipartUpload`][crate::actions::CompleteMultipartUpload] in order to
 /// complete the upload.
