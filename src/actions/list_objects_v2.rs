@@ -14,6 +14,13 @@ use crate::{Bucket, Credentials, Map};
 
 /// List all objects in the bucket.
 ///
+/// Keys are listed in UTF-8 binary order. Setting both
+/// [`with_prefix`][Self::with_prefix] (like `"dir/"`) and
+/// [`with_delimiter`][Self::with_delimiter] (like `"/"`) lists only the keys
+/// directly under that prefix in [`ListObjectsV2Response::contents`], while
+/// grouping keys with another delimiter after the prefix into
+/// [`ListObjectsV2Response::common_prefixes`] (like `"dir/subdir/"`).
+///
 /// If `next_continuation_token` is `Some` the response is truncated, and the
 /// rest of the list can be retrieved by reusing the `ListObjectsV2` action
 /// but with [`with_continuation_token`][Self::with_continuation_token] set to
@@ -78,6 +85,9 @@ struct InnerListObjectsV2Response {
 #[xml(rename = "Contents", ns(S3_XML_NS))]
 pub struct ListObjectsContent {
     /// The entity tag of the object
+    ///
+    /// Includes the surrounding quotes, like
+    /// `"\"bfd537a51d15208163231b0711e0b1f3\""`.
     #[xml(rename = "ETag")]
     pub etag: Option<String>,
     /// The key of the object
@@ -150,7 +160,12 @@ impl<'a> ListObjectsV2<'a> {
         self.query_mut().insert("prefix", prefix);
     }
 
-    /// A delimiter is a character that you use to group keys.
+    /// Group keys by `delimiter`.
+    ///
+    /// Keys which contain `delimiter` after the prefix (if any) are grouped
+    /// into [`ListObjectsV2Response::common_prefixes`], up to and including
+    /// the first `delimiter`, instead of being listed in
+    /// [`ListObjectsV2Response::contents`].
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
     /// # Example
@@ -163,9 +178,9 @@ impl<'a> ListObjectsV2<'a> {
         self.query_mut().insert("delimiter", delimiter);
     }
 
-    /// `StartAfter` is where you want Amazon S3 to start listing from.
-    /// Amazon S3 starts listing after this specified key.
-    /// `StartAfter` can be any key in the bucket.
+    /// Only list keys that come after `start_after` in UTF-8 binary order.
+    ///
+    /// `start_after` doesn't need to be the key of an existing object.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
     /// # Example
@@ -178,8 +193,11 @@ impl<'a> ListObjectsV2<'a> {
         self.query_mut().insert("start-after", start_after);
     }
 
-    /// `ContinuationToken` indicates to Amazon S3 that the list is being continued on this bucket with a token.
-    /// `ContinuationToken` is obfuscated and is not a real key.
+    /// Continue a truncated listing from `continuation_token`.
+    ///
+    /// Pass the
+    /// [`next_continuation_token`][ListObjectsV2Response::next_continuation_token]
+    /// of the previous response.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
     /// # Example
@@ -194,6 +212,7 @@ impl<'a> ListObjectsV2<'a> {
     }
 
     /// Sets the maximum number of keys returned in the response.
+    ///
     /// By default, the action returns up to 1,000 key names.
     /// The response might contain fewer keys but will never contain more.
     ///
