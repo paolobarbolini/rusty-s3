@@ -92,10 +92,16 @@ pub trait S3Action<'a> {
     /// The `host` header is always signed: unless it's specified here, it's
     /// taken from the URL.
     ///
-    /// Conversely, every `x-amz-*` header of the final request, like
-    /// `x-amz-acl`, `x-amz-storage-class` or `x-amz-meta-*`, must be specified
-    /// here too: AWS rejects requests with `x-amz-*` headers which aren't
-    /// signed, even though some S3 compatible servers accept them.
+    /// Every `x-amz-*` header of the final request, like `x-amz-acl`,
+    /// `x-amz-storage-class` or `x-amz-meta-*`, must be specified here too:
+    /// AWS rejects requests with `x-amz-*` headers which aren't signed, even
+    /// though some S3 compatible servers accept them.
+    ///
+    /// Other headers, like `content-type`, `content-length`, `content-md5`,
+    /// `cache-control` or `range`, don't need to be specified here to be sent
+    /// with the request: signing them is only useful when sharing the
+    /// presigned URL with an untrusted client, to force it to send them with
+    /// the signed values.
     ///
     /// ```
     /// # use std::time::Duration;
