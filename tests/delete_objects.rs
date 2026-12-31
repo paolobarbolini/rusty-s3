@@ -42,7 +42,7 @@ async fn delete_objects() {
 
     let action = bucket.delete_objects(Some(&credentials), objects.iter());
     let url = action.sign(Duration::from_secs(60));
-    let (body, content_md5) = action.body_with_md5();
+    let (body, content_md5) = action.body_with_md5().expect("DeleteObjects body_with_md5");
     let text = client
         .post(url)
         .header("Content-MD5", content_md5)
@@ -87,7 +87,7 @@ async fn delete_objects_carriage_return() {
     let objects = [ObjectIdentifier::new(target.to_owned())];
     let action = bucket.delete_objects(Some(&credentials), objects.iter());
     let url = action.sign(Duration::from_secs(60));
-    let (body, content_md5) = action.body_with_md5();
+    let (body, content_md5) = action.body_with_md5().expect("DeleteObjects body_with_md5");
     client
         .post(url)
         .header("Content-MD5", content_md5)

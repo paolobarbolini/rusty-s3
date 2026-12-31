@@ -88,7 +88,7 @@ async fn upload(
 
     let resp = client
         .post(url)
-        .body(action.body())
+        .body(action.body()?)
         .send()
         .await?
         .error_for_status()?;

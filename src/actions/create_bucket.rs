@@ -49,12 +49,12 @@ impl<'a> CreateBucket<'a> {
     /// required in every region except `us-east-1`, where it must be left
     /// out, so the body is empty.
     ///
-    /// # Panics
+    /// # Errors
     ///
-    /// Panics if XML serialization fails, which shouldn't happen in practice.
+    /// Returns an error if the region of the bucket contains a character
+    /// which XML can't represent.
     #[cfg(feature = "xml")]
-    #[must_use]
-    pub fn body(&self) -> String {
+    pub fn body(&self) -> Result<String, instant_xml::Error> {
         #[derive(ToXml)]
         #[xml(rename = "CreateBucketConfiguration", ns(S3_XML_NS))]
         struct CreateBucketConfiguration<'a> {
@@ -64,13 +64,13 @@ impl<'a> CreateBucket<'a> {
 
         let region = self.bucket.region();
         if region == "us-east-1" {
-            return String::new();
+            return Ok(String::new());
         }
 
         let req = CreateBucketConfiguration {
             location_constraint: region,
         };
-        instant_xml::to_string(&req).unwrap()
+        instant_xml::to_string(&req)
     }
 }
 
@@ -137,7 +137,7 @@ mod tests {
         assert_eq!(expected, url.as_str());
 
         #[cfg(feature = "xml")]
-        assert_eq!(action.body(), "");
+        assert_eq!(action.body().unwrap(), "");
     }
 
     #[test]
@@ -159,6 +159,30 @@ mod tests {
         let action = CreateBucket::new(&bucket, &credentials);
         let expected = "<CreateBucketConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><LocationConstraint>eu-west-1</LocationConstraint></CreateBucketConfiguration>";
 
-        assert_eq!(action.body(), expected);
+        assert_eq!(action.body().unwrap(), expected);
+    }
+
+    #[test]
+    #[cfg(feature = "xml")]
+    fn body_invalid_xml_character() {
+        let endpoint = "https://s3.eu-west-1.amazonaws.com".parse().unwrap();
+        let bucket = Bucket::new(
+            endpoint,
+            UrlStyle::VirtualHost,
+            "examplebucket",
+            "eu-west-\0",
+        )
+        .unwrap();
+        let credentials = Credentials::new(
+            "AKIAIOSFODNN7EXAMPLE",
+            "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        );
+
+        let action = CreateBucket::new(&bucket, &credentials);
+        let err = action.body().unwrap_err();
+        assert!(
+            matches!(err, instant_xml::Error::UnexpectedValue(_)),
+            "{err}"
+        );
     }
 }

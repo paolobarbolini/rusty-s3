@@ -46,7 +46,7 @@ async fn complete_multipart_upload() {
     let url = action.sign(Duration::from_secs(60));
     let text = client
         .post(url)
-        .body(action.body())
+        .body(action.body().expect("CompleteMultipartUpload body"))
         .send()
         .await
         .expect("send CompleteMultipartUpload")

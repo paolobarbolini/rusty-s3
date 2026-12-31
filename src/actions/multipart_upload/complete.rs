@@ -94,11 +94,15 @@ where
     ///
     /// The `n`-th `ETag` is sent as part number `n`, counting from 1.
     ///
+    /// # Errors
+    ///
+    /// Returns an error if an `ETag` contains a character which XML can't
+    /// represent.
+    ///
     /// # Panics
     ///
     /// Panics if there are more than [`u16::MAX`] parts.
-    #[must_use]
-    pub fn body(self) -> String {
+    pub fn body(self) -> Result<String, instant_xml::Error> {
         #[derive(ToXml)]
         #[xml(rename = "CompleteMultipartUpload")]
         struct CompleteMultipartUploadBody<'a> {
@@ -125,7 +129,7 @@ where
 
         let req = CompleteMultipartUploadBody { parts };
 
-        instant_xml::to_string(&req).unwrap()
+        instant_xml::to_string(&req)
     }
 }
 
@@ -228,7 +232,28 @@ mod tests {
         assert_eq!(expected, url.as_str());
 
         let expected = "<CompleteMultipartUpload><Part><ETag>123456789</ETag><PartNumber>1</PartNumber></Part><Part><ETag>abcdef</ETag><PartNumber>2</PartNumber></Part></CompleteMultipartUpload>";
-        assert_eq!(action.body(), expected);
+        assert_eq!(action.body().unwrap(), expected);
+    }
+
+    #[test]
+    fn body_invalid_xml_character() {
+        let endpoint = "https://s3.amazonaws.com".parse().unwrap();
+        let bucket = Bucket::new(
+            endpoint,
+            UrlStyle::VirtualHost,
+            "examplebucket",
+            "us-east-1",
+        )
+        .unwrap();
+
+        let etags = ["\0"];
+        let action =
+            CompleteMultipartUpload::new(&bucket, None, "test.txt", "abcd", etags.iter().copied());
+        let err = action.body().unwrap_err();
+        assert!(
+            matches!(err, instant_xml::Error::UnexpectedValue(_)),
+            "{err}"
+        );
     }
 
     #[test]
