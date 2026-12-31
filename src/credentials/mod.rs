@@ -63,7 +63,7 @@ impl Credentials {
     /// Reads the key from the `AWS_ACCESS_KEY_ID` environment variable and the secret
     /// from the `AWS_SECRET_ACCESS_KEY` environment variable.
     /// If `AWS_SESSION_TOKEN` is set a token is also read.
-    /// Returns `None` if either environment variables aren't set or they aren't valid utf-8.
+    /// Returns `None` if either environment variable isn't set or isn't valid utf-8.
     ///
     /// Like in the AWS SDK for Rust, variables that are empty or only contain
     /// whitespace are treated as if they weren't set.

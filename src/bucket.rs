@@ -66,10 +66,10 @@ pub struct Bucket {
     region: Cow<'static, str>,
 }
 
-/// The request url format of a S3 bucket.
+/// The request url format of an S3 bucket.
 #[derive(Debug, Clone, Copy)]
 pub enum UrlStyle {
-    /// Requests will use "path-style" url: i.e:
+    /// Requests will use "path-style" urls, i.e.:
     /// `https://s3.<region>.amazonaws.com/<bucket>/<key>`.
     ///
     /// AWS plans to stop supporting this style, but in 2020 it postponed it
@@ -80,7 +80,7 @@ pub enum UrlStyle {
     /// support virtual-hosted-style urls, like the ones reached through an IP
     /// address.
     Path,
-    /// Requests will use "virtual-hosted-style" urls, i.e:
+    /// Requests will use "virtual-hosted-style" urls, i.e.:
     /// `https://<bucket>.s3.<region>.amazonaws.com/<key>`.
     ///
     /// This is the style recommended by AWS, but since the name of the bucket
@@ -177,13 +177,13 @@ impl Bucket {
         &self.region
     }
 
-    /// Generate an url to an object of this `Bucket`
+    /// Generate a url to an object of this `Bucket`
     ///
     /// This is not a signed url, it's just the starting point for
-    /// generating an url to an S3 object.
+    /// generating a url to an S3 object.
     ///
     /// See [Object keys](Bucket#object-keys) for the keys which can't be
-    /// represented by an url.
+    /// represented by a url.
     #[must_use]
     pub fn object_url(&self, object: &str) -> Url {
         // Appended to the path of the bucket rather than resolved against
@@ -402,7 +402,7 @@ impl Bucket {
         CompleteMultipartUpload::new(self, credentials, object, upload_id, etags)
     }
 
-    /// Abort multipart upload.
+    /// Abort a multipart upload.
     ///
     /// See [`AbortMultipartUpload`] for more details.
     #[must_use]
