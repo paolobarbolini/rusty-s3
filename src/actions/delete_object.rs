@@ -10,6 +10,14 @@ use crate::{Bucket, Credentials, Map};
 
 /// Delete an object from S3, using a `DELETE` request.
 ///
+/// Deleting a key which doesn't exist still succeeds with `204 No Content`,
+/// rather than failing with `404 Not Found`.
+///
+/// In a bucket with versioning enabled, deleting an object without
+/// specifying a `versionId` in [`query_mut`][S3Action::query_mut] only
+/// creates a delete marker: the previous versions remain stored, and paid
+/// for, until they're deleted by `versionId` or expired by a lifecycle rule.
+///
 /// Find out more about `DeleteObject` from the [AWS API Reference][api]
 ///
 /// [api]: https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html
