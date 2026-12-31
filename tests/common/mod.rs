@@ -24,7 +24,7 @@ pub(crate) async fn bucket() -> (Bucket, Credentials, Client) {
     let url = action.sign(Duration::from_secs(60));
     client
         .put(url)
-        .body(action.body())
+        .body(action.body().expect("CreateBucket body"))
         .send()
         .await
         .expect("send CreateBucket request")

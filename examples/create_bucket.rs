@@ -24,7 +24,7 @@ async fn main() -> Result<(), Box<dyn StdError>> {
 
     client
         .put(signed_url)
-        .body(action.body())
+        .body(action.body()?)
         .send()
         .await?
         .error_for_status()?;
