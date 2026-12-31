@@ -10,8 +10,23 @@ use crate::{Bucket, Credentials, Map};
 
 /// Retrieve an object from S3, using a `GET` request.
 ///
+/// If the object doesn't exist, S3 only responds with `404 Not Found` when
+/// the credentials also have permission to list the bucket (`s3:ListBucket`),
+/// returning `403 Forbidden` otherwise to avoid leaking whether the key
+/// exists.
+///
+/// A byte range can be requested with the `Range` header (like
+/// `bytes=0-1023`, which the [`range-requests`] crate can build and parse
+/// along with the `Content-Range` header of the response), for example to
+/// resume a failed download.
+///
+/// [`query_mut`][S3Action::query_mut] can be used to request a specific
+/// `versionId` in a versioned bucket, or to override headers of the response,
+/// like `response-content-disposition` or `response-content-type`.
+///
 /// Find out more about `GetObject` from the [AWS API Reference][api]
 ///
+/// [`range-requests`]: https://docs.rs/range-requests
 /// [api]: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
 #[derive(Debug, Clone)]
 pub struct GetObject<'a> {

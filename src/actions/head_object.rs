@@ -10,6 +10,14 @@ use crate::{Bucket, Credentials, Map};
 
 /// Retrieve an object's metadata from S3, using a `HEAD` request.
 ///
+/// If the object doesn't exist, S3 only responds with `404 Not Found` when
+/// the credentials also have permission to list the bucket (`s3:ListBucket`),
+/// returning `403 Forbidden` otherwise to avoid leaking whether the key
+/// exists.
+///
+/// In a versioned bucket, a specific version can be checked by setting
+/// `versionId` in [`query_mut`][S3Action::query_mut].
+///
 /// Find out more about `HeadObject` from the [AWS API Reference][api]
 ///
 /// [api]: https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html
