@@ -14,12 +14,18 @@ use crate::{Bucket, Credentials, Map};
 /// Every part must be between 5 MiB and 5 GiB in size, except for the last
 /// part, which can be smaller.
 ///
-/// The part must be uploaded via a PUT request. On success the server will
-/// return an `ETag` header which must be given to
-/// [`CompleteMultipartUpload`][crate::actions::CompleteMultipartUpload] in order to
-/// complete the upload.
+/// The part must be uploaded via a PUT request. Like in
+/// [`PutObject`][crate::actions::PutObject], the request must have a
+/// `Content-Length` header (otherwise AWS rejects it with
+/// `411 Length Required`), which some HTTP clients like `reqwest` leave out
+/// when the body is empty, and bodies of unknown length sent with
+/// `Transfer-Encoding: chunked` aren't supported. On success the server
+/// will return an `ETag` header which must be given to
+/// [`CompleteMultipartUpload`][crate::actions::CompleteMultipartUpload] in
+/// order to complete the upload.
 ///
-/// A maximum of 10,000 parts can be uploaded to a single multipart upload.
+/// A maximum of 10,000 parts can be uploaded to a single multipart upload,
+/// numbered from `1` to `10,000`.
 ///
 /// ## Choosing the size of parts
 ///
