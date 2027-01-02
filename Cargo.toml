@@ -91,6 +91,10 @@ required-features = ["xml"]
 name = "multipart_upload"
 required-features = ["xml"]
 
+[[example]]
+name = "delete_objects"
+required-features = ["full"]
+
 [lints.rust]
 unnameable_types = "warn"
 unreachable_pub = "warn"
