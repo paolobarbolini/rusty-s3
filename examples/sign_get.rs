@@ -14,6 +14,7 @@ fn main() {
     let credentials = Credentials::new(key, secret);
 
     let mut action = bucket.get_object(Some(&credentials), "duck.jpg");
+    // See `GetObject`'s docs: `response-*` parameters override response headers.
     action
         .query_mut()
         .insert("response-cache-control", "no-cache, no-store");

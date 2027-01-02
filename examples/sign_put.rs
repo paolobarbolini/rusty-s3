@@ -13,7 +13,12 @@ fn main() {
     let bucket = Bucket::new(endpoint, UrlStyle::Path, "rusty-s3-example", region).unwrap();
     let credentials = Credentials::new(key, secret);
 
-    let action = bucket.put_object(Some(&credentials), "duck.jpg");
+    let mut action = bucket.put_object(Some(&credentials), "duck.jpg");
+    // See `S3Action::headers_mut` and `PutObject`'s docs: signed headers
+    // must be sent with the exact same values, plus `Content-Length`.
+    action
+        .headers_mut()
+        .insert("x-amz-storage-class", "STANDARD_IA");
     let signed_url = action.sign(ONE_HOUR);
 
     println!("url: {signed_url}");
