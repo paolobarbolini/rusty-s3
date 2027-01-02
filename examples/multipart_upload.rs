@@ -3,7 +3,7 @@ use std::iter;
 use std::time::Duration;
 
 use reqwest::Client;
-use reqwest::header::ETAG;
+use reqwest::header::{CONTENT_TYPE, ETAG};
 use rusty_s3::actions::{CompleteMultipartUploadResponse, CreateMultipartUpload};
 use rusty_s3::{Bucket, Credentials, S3Action as _, UrlStyle};
 
@@ -22,9 +22,17 @@ async fn main() -> Result<(), Box<dyn StdError>> {
     let bucket = Bucket::new(endpoint, UrlStyle::Path, "rusty-s3-example", region).unwrap();
     let credentials = Credentials::new(key, secret);
 
-    let action = bucket.create_multipart_upload(Some(&credentials), KEY);
+    let mut action = bucket.create_multipart_upload(Some(&credentials), KEY);
+    // See `CreateMultipartUpload`'s docs for where object headers belong,
+    // and `S3Action::headers_mut`'s docs for which ones are signed.
+    action.headers_mut().insert("content-type", "image/jpeg");
     let url = action.sign(ONE_HOUR);
-    let resp = client.post(url).send().await?.error_for_status()?;
+    let resp = client
+        .post(url)
+        .header(CONTENT_TYPE, "image/jpeg")
+        .send()
+        .await?
+        .error_for_status()?;
     let body = resp.text().await?;
 
     let multipart = CreateMultipartUpload::parse_response(&body)?;
