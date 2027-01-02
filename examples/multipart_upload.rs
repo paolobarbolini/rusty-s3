@@ -1,5 +1,4 @@
 use std::error::Error as StdError;
-use std::iter;
 use std::time::Duration;
 
 use reqwest::Client;
@@ -9,6 +8,7 @@ use rusty_s3::{Bucket, Credentials, S3Action as _, UrlStyle};
 
 const ONE_HOUR: Duration = Duration::from_secs(3600);
 const KEY: &str = "duck.jpg";
+const PART_COUNT: u16 = 2;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn StdError>> {
@@ -43,15 +43,22 @@ async fn main() -> Result<(), Box<dyn StdError>> {
     );
 
     if let Err(err) = upload(&client, &bucket, &credentials, multipart.upload_id()).await {
-        // the uploaded parts consume storage until the upload is completed or
-        // aborted, and uploads can still be left behind, like when the
-        // process crashes, so the bucket should also have a lifecycle rule
-        // aborting incomplete uploads
+        // Parts use storage until completed or aborted; see `AbortMultipartUpload`'s docs.
         let action = bucket.abort_multipart_upload(Some(&credentials), KEY, multipart.upload_id());
         let url = action.sign(ONE_HOUR);
-        client.delete(url).send().await?.error_for_status()?;
+        match client
+            .delete(url)
+            .send()
+            .await
+            .and_then(reqwest::Response::error_for_status)
+        {
+            Ok(_) => println!("multipart upload aborted"),
+            Err(abort_err) => {
+                // Don't mask the original upload error with an abort failure.
+                eprintln!("failed to abort multipart upload: {abort_err}");
+            }
+        }
 
-        println!("multipart upload aborted");
         return Err(err);
     }
 
@@ -64,26 +71,42 @@ async fn upload(
     credentials: &Credentials,
     upload_id: &str,
 ) -> Result<(), Box<dyn StdError>> {
-    let part_upload = bucket.upload_part(Some(credentials), KEY, 1, upload_id);
-    let url = part_upload.sign(ONE_HOUR);
+    let mut etags = Vec::new();
 
-    let body = "123456789";
-    let resp = client
-        .put(url)
-        .body(body)
-        .send()
-        .await?
-        .error_for_status()?;
-    let etag = resp
-        .headers()
-        .get(ETAG)
-        .ok_or("UploadPart response is missing the ETag")?
-        .to_str()?;
+    // Non-final parts must be at least 5 MiB; see `UploadPart`'s docs.
+    for part_number in 1..=PART_COUNT {
+        let body = if part_number < PART_COUNT {
+            vec![b' '; 5 * 1024 * 1024]
+        } else {
+            b"a smaller final part".to_vec()
+        };
 
-    println!("etag: {etag}");
+        let action = bucket.upload_part(Some(credentials), KEY, part_number, upload_id);
+        let url = action.sign(ONE_HOUR);
 
-    let action =
-        bucket.complete_multipart_upload(Some(credentials), KEY, upload_id, iter::once(etag));
+        let resp = client
+            .put(url)
+            .body(body)
+            .send()
+            .await?
+            .error_for_status()?;
+        let etag = resp
+            .headers()
+            .get(ETAG)
+            .ok_or("UploadPart response is missing the ETag")?
+            .to_str()?
+            .to_owned();
+
+        println!("part {part_number} etag: {etag}");
+        etags.push(etag);
+    }
+
+    let action = bucket.complete_multipart_upload(
+        Some(credentials),
+        KEY,
+        upload_id,
+        etags.iter().map(String::as_str),
+    );
     let url = action.sign(ONE_HOUR);
 
     let resp = client
