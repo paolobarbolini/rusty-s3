@@ -53,10 +53,10 @@ jobs:
       run: cargo clippy --locked --all-targets
 
     - name: Run clippy (aws-lc-rs)
-      run: cargo clippy --locked --no-default-features --features aws-lc-rs,full
+      run: cargo clippy --locked --all-targets --no-default-features --features aws-lc-rs,full
 
     - name: Run clippy (graviola)
-      run: cargo clippy --locked --no-default-features --features graviola,full
+      run: cargo clippy --locked --all-targets --no-default-features --features graviola,full
 
   test:
     strategy:
