@@ -150,11 +150,13 @@ impl<'a> ListObjectsV2<'a> {
     /// Limits the response to keys that begin with the specified prefix.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
+    ///
     /// # Example
+    ///
     /// ```
-    /// # let bucket = rusty_s3::Bucket::new(url::Url::parse("http://rusty_s3/").unwrap(), rusty_s3::UrlStyle::Path, "doggo", "doggoland").unwrap();
+    /// # let bucket = rusty_s3::Bucket::new("https://s3.dualstack.eu-west-1.amazonaws.com".parse().unwrap(), rusty_s3::UrlStyle::VirtualHost, "rusty-s3", "eu-west-1").unwrap();
     /// let mut list = bucket.list_objects_v2(None);
-    /// list.with_prefix("tamo");
+    /// list.with_prefix("dir/");
     /// ```
     pub fn with_prefix(&mut self, prefix: impl Into<Cow<'a, str>>) {
         self.query_mut().insert("prefix", prefix);
@@ -168,9 +170,11 @@ impl<'a> ListObjectsV2<'a> {
     /// [`ListObjectsV2Response::contents`].
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
+    ///
     /// # Example
+    ///
     /// ```
-    /// # let bucket = rusty_s3::Bucket::new(url::Url::parse("http://rusty_s3/").unwrap(), rusty_s3::UrlStyle::Path, "doggo", "doggoland").unwrap();
+    /// # let bucket = rusty_s3::Bucket::new("https://s3.dualstack.eu-west-1.amazonaws.com".parse().unwrap(), rusty_s3::UrlStyle::VirtualHost, "rusty-s3", "eu-west-1").unwrap();
     /// let mut list = bucket.list_objects_v2(None);
     /// list.with_delimiter("/");
     /// ```
@@ -183,11 +187,13 @@ impl<'a> ListObjectsV2<'a> {
     /// `start_after` doesn't need to be the key of an existing object.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
+    ///
     /// # Example
+    ///
     /// ```
-    /// # let bucket = rusty_s3::Bucket::new(url::Url::parse("http://rusty_s3/").unwrap(), rusty_s3::UrlStyle::Path, "doggo", "doggoland").unwrap();
+    /// # let bucket = rusty_s3::Bucket::new("https://s3.dualstack.eu-west-1.amazonaws.com".parse().unwrap(), rusty_s3::UrlStyle::VirtualHost, "rusty-s3", "eu-west-1").unwrap();
     /// let mut list = bucket.list_objects_v2(None);
-    /// list.with_start_after("tamo");
+    /// list.with_start_after("dir/file.txt");
     /// ```
     pub fn with_start_after(&mut self, start_after: impl Into<Cow<'a, str>>) {
         self.query_mut().insert("start-after", start_after);
@@ -200,11 +206,13 @@ impl<'a> ListObjectsV2<'a> {
     /// of the previous response.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
+    ///
     /// # Example
+    ///
     /// ```
-    /// # let bucket = rusty_s3::Bucket::new(url::Url::parse("http://rusty_s3/").unwrap(), rusty_s3::UrlStyle::Path, "doggo", "doggoland").unwrap();
+    /// # let bucket = rusty_s3::Bucket::new("https://s3.dualstack.eu-west-1.amazonaws.com".parse().unwrap(), rusty_s3::UrlStyle::VirtualHost, "rusty-s3", "eu-west-1").unwrap();
     /// let mut list = bucket.list_objects_v2(None);
-    /// list.with_continuation_token("tamo"); // <- This token should come from a previous call to the list API.
+    /// list.with_continuation_token("1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=");
     /// ```
     pub fn with_continuation_token(&mut self, continuation_token: impl Into<Cow<'a, str>>) {
         self.query_mut()
@@ -222,9 +230,11 @@ impl<'a> ListObjectsV2<'a> {
     /// 1,000 keys per request anyway.
     ///
     /// See <https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html#API_ListObjectsV2_RequestSyntax> for more information.
+    ///
     /// # Example
+    ///
     /// ```
-    /// # let bucket = rusty_s3::Bucket::new(url::Url::parse("http://rusty_s3/").unwrap(), rusty_s3::UrlStyle::Path, "doggo", "doggoland").unwrap();
+    /// # let bucket = rusty_s3::Bucket::new("https://s3.dualstack.eu-west-1.amazonaws.com".parse().unwrap(), rusty_s3::UrlStyle::VirtualHost, "rusty-s3", "eu-west-1").unwrap();
     /// let mut list = bucket.list_objects_v2(None);
     /// list.with_max_keys(100);
     /// ```
