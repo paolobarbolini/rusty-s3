@@ -1,20 +1,19 @@
 use std::time::Duration;
 
-use rusty_s3::actions::{PutObject, S3Action as _};
-use rusty_s3::{Bucket, Credentials, UrlStyle};
+use rusty_s3::{Bucket, Credentials, S3Action as _, UrlStyle};
 
 const ONE_HOUR: Duration = Duration::from_secs(3600);
 
 fn main() {
-    let url = "http://localhost:9000".parse().unwrap();
+    let endpoint = "http://localhost:9000".parse().unwrap();
     let key = "minioadmin";
     let secret = "minioadmin";
     let region = "minio";
 
-    let bucket = Bucket::new(url, UrlStyle::Path, "test123", region).unwrap();
-    let credential = Credentials::new(key, secret);
+    let bucket = Bucket::new(endpoint, UrlStyle::Path, "rusty-s3-example", region).unwrap();
+    let credentials = Credentials::new(key, secret);
 
-    let action = PutObject::new(&bucket, Some(&credential), "duck.jpg");
+    let action = bucket.put_object(Some(&credentials), "duck.jpg");
     let signed_url = action.sign(ONE_HOUR);
 
     println!("url: {signed_url}");
