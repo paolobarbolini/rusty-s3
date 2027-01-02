@@ -19,16 +19,31 @@ async fn main() -> Result<(), Box<dyn StdError>> {
     let bucket = Bucket::new(endpoint, UrlStyle::Path, "rusty-s3-example", region).unwrap();
     let credentials = Credentials::new(key, secret);
 
-    let action = bucket.list_objects_v2(Some(&credentials));
-    let signed_url = action.sign(ONE_HOUR);
+    let mut continuation_token: Option<String> = None;
+    loop {
+        let mut action = bucket.list_objects_v2(Some(&credentials));
+        if let Some(token) = &continuation_token {
+            action.with_continuation_token(token);
+        }
+        let signed_url = action.sign(ONE_HOUR);
 
-    let resp = client.get(signed_url).send().await?.error_for_status()?;
-    let text = resp.text().await?;
+        let resp = client.get(signed_url).send().await?.error_for_status()?;
+        let text = resp.text().await?;
 
-    println!("{text}");
+        let parsed = ListObjectsV2::parse_response(&text)?;
 
-    let parsed = ListObjectsV2::parse_response(&text)?;
-    println!("{parsed:#?}");
+        for content in &parsed.contents {
+            println!(
+                "key: {} size: {:?} last_modified: {:?} etag: {:?}",
+                content.key, content.size, content.last_modified, content.etag
+            );
+        }
+
+        match parsed.next_continuation_token {
+            Some(token) => continuation_token = Some(token),
+            None => break,
+        }
+    }
 
     Ok(())
 }
