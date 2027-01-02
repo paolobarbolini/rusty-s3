@@ -19,7 +19,6 @@ Every commit is tested by GitHub Actions against the
 ## Examples
 
 ```rust
-use std::env;
 use std::time::Duration;
 use rusty_s3::{Bucket, Credentials, S3Action, UrlStyle};
 
@@ -31,9 +30,7 @@ let region = "eu-west-1";
 let bucket = Bucket::new(endpoint, path_style, name, region).expect("Url has a valid scheme and host");
 
 // setting up the credentials
-let key = env::var("AWS_ACCESS_KEY_ID").expect("AWS_ACCESS_KEY_ID is set and a valid String");
-let secret = env::var("AWS_SECRET_ACCESS_KEY").expect("AWS_SECRET_ACCESS_KEY is set and a valid String");
-let credentials = Credentials::new(key, secret);
+let credentials = Credentials::from_env().expect("AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are set");
 
 // signing a request
 let presigned_url_duration = Duration::from_secs(60 * 60);
@@ -41,7 +38,7 @@ let action = bucket.get_object(Some(&credentials), "duck.jpg");
 println!("GET {}", action.sign(presigned_url_duration));
 ```
 
-More examples can be found in the examples directory on GitHub.
+More examples can be found in the [examples directory](https://github.com/paolobarbolini/rusty-s3/tree/main/examples) on GitHub.
 
 ## Supported S3 actions
 
